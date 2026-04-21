@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crisis Tower Defense - Dập Lửa Truyền Thông</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-dark">
+    <!-- START SCREEN OVERLAY -->
+    <div id="start-screen" class="modal-overlay">
+        <div class="start-content glass-heavy">
+            <div class="start-logo">
+                <i class="fa-solid fa-tower-broadcast"></i>
+            </div>
+            <div class="start-text">
+                <h1>CRISIS DEFENSE</h1>
+                <p>Chiến dịch Bảo vệ Uy tín Doanh nghiệp</p>
+            </div>
+            <div class="start-actions">
+                <button id="start-btn" class="btn-primary large">BẮT ĐẦU CHIẾN DỊCH</button>
+                <button id="tutorial-btn" class="btn-secondary">HƯỚNG DẪN CHƠI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TUTORIAL OVERLAY -->
+    <div id="tutorial-overlay" class="modal-overlay hidden">
+        <div class="tutorial-card glass-heavy">
+            <div class="tutorial-header">
+                <div id="tutorial-step-num" class="step-badge">1/4</div>
+                <h3 id="tutorial-title">Nhận diện Khủng hoảng</h3>
+            </div>
+            <div class="tutorial-body">
+                <p id="tutorial-text">Các "Tin tức tiêu cực" (Fake News, Scandal...) sẽ xuất hiện từ phía bên trái và di chuyển về phía trụ sở của bạn.</p>
+                <div id="tutorial-visual" class="tutorial-visual">
+                    <!-- Visual aid injected by JS -->
+                </div>
+            </div>
+            <div class="tutorial-footer">
+                <button id="skip-tut-btn" class="btn-text">Bỏ qua</button>
+                <button id="next-tut-btn" class="btn-primary">Tiếp theo</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- HEADER HUD -->
+        <header class="game-header glass">
+            <div class="brand">
+                <div class="logo-container">
+                    <i class="fa-solid fa-tower-broadcast pulse-icon"></i>
+                </div>
+                <div class="title-group">
+                    <h1>CRISIS DEFENSE</h1>
+                    <span class="subtitle">PR COMMAND CENTER</span>
+                </div>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-item rep-stat">
+                    <div class="stat-label">UY TÍN</div>
+                    <div class="progress-container">
+                        <div id="rep-bar" class="progress-bar" style="width: 100%;"></div>
+                    </div>
+                    <div id="rep-value" class="stat-value">100%</div>
+                </div>
+
+                <div class="stat-divider"></div>
+
+                <div class="stat-item money-stat">
+                    <div class="stat-label">NGÂN SÁCH PR</div>
+                    <div id="money-value" class="stat-value">💰 400</div>
+                </div>
+
+                <div class="stat-divider"></div>
+
+                <div class="stat-item wave-stat">
+                    <div class="stat-label">WAVE</div>
+                    <div id="wave-value" class="stat-value">1 / 8</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="pause-btn" class="btn-icon glass-btn">
+                    <i class="fa-solid fa-pause"></i>
+                </button>
+                <button id="settings-btn" class="btn-icon glass-btn">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="game-layout">
+            <!-- SIDEBAR LEFT: EVENT LOG -->
+            <aside class="sidebar-left glass">
+                <div class="sidebar-header">
+                    <i class="fa-solid fa-terminal"></i>
+                    <h2>BÁO CÁO KHỦNG HOẢNG</h2>
+                </div>
+                <div id="event-log" class="log-content">
+                    <!-- Logs will be injected here -->
+                </div>
+            </aside>
+
+            <!-- ARENA: THE WAR ROOM -->
+            <section class="arena-container">
+                <div id="game-arena" class="arena glass-heavy">
+                    <div class="grid-overlay"></div>
+                    
+                    <!-- Path elements -->
+                    <div id="game-path" class="path"></div>
+                    
+                    <!-- Base (The Office) -->
+                    <div class="base-container">
+                        <div class="office-building">
+                            <i class="fa-solid fa-building-shield"></i>
+                            <div class="building-label">HQ</div>
+                        </div>
+                    </div>
+
+                    <!-- Spawn point -->
+                    <div class="spawn-point">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+
+                    <!-- Projectiles container -->
+                    <div id="projectile-layer"></div>
+                    
+                    <!-- Particles container -->
+                    <div id="particle-layer"></div>
+                </div>
+
+                <!-- TOWER INFO PANEL (FLOATING) -->
+                <div id="info-panel" class="info-panel glass-heavy hidden">
+                    <div class="info-header">
+                        <div id="info-icon" class="info-icon">📢</div>
+                        <div class="info-title-group">
+                            <h3 id="info-name">Tên Tháp</h3>
+                            <div id="info-stats" class="info-stats-row">
+                                <span><i class="fa-solid fa-bullseye"></i> <span id="stat-range">0</span></span>
+                                <span><i class="fa-solid fa-bolt"></i> <span id="stat-speed">0</span>s</span>
+                                <span><i class="fa-solid fa-burst"></i> <span id="stat-dmg">0</span></span>
+                                <span id="stat-limit-container" class="hidden text-red-400"><i class="fa-solid fa-lock"></i> Tối đa: <span id="stat-limit">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-body">
+                        <div class="info-section">
+                            <label>HIỆU QUẢ TRONG GAME</label>
+                            <p id="info-desc">Mô tả tác dụng trong game.</p>
+                        </div>
+                        <div class="info-section highlight">
+                            <label>Ý NGHĨA PR ĐỜI THỰC</label>
+                            <p id="info-real">Mô tả ý nghĩa quản trị khủng hoảng.</p>
+                        </div>
+                        <button id="sell-btn" class="btn-sell hidden">
+                            <i class="fa-solid fa-rotate-left"></i> Thu hồi (+0💰)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TOWER BUILD MENU (FLOATING BOTTOM) -->
+                <div class="build-menu-container">
+                    <div id="tower-panel" class="build-menu glass-heavy">
+                        <!-- Tower cards will be injected here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <div id="game-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-heavy">
+            <div id="modal-icon" class="modal-large-icon">🏆</div>
+            <h2 id="modal-title">CHIẾN THẮNG!</h2>
+            <p id="modal-desc">Bạn đã bảo vệ thành công uy tín của công ty.</p>
+            <div class="modal-stats">
+                <!-- End game stats -->
+            </div>
+            <button id="restart-btn" class="btn-primary">THỬ LẠI</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
